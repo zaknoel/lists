@@ -30,7 +30,7 @@
             </div>
 
             {{-- Step 1: choose columns and format --}}
-            <div data-export-step="form">
+            <div data-export-step="form" class="d-flex flex-column flex-grow-1 overflow-hidden" style="min-height: 0;">
                 <div class="modal-body">
                     <div class="alert alert-danger py-2 d-none" data-export-form-error role="alert"></div>
 
@@ -82,7 +82,7 @@
             </div>
 
             {{-- Step 2: live progress / result --}}
-            <div data-export-step="progress" class="d-none">
+            <div data-export-step="progress" class="d-none d-flex flex-column flex-grow-1 overflow-hidden" style="min-height: 0;">
                 <div class="modal-body text-center py-4">
                     <div class="mb-3" data-export-icon></div>
                     <h5 class="mb-1" data-export-title></h5>
