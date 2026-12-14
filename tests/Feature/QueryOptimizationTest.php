@@ -149,3 +149,26 @@ it('DataTables AJAX не содержит ORDER BY в базовом query (SQL 
     expect($data)->toHaveKey('data');
     expect($data)->toHaveKey('recordsTotal');
 });
+
+it('DataTables поиск игнорирует колонки, которых нет среди searchable-полей списка', function () {
+    TestUser::factory()->create(['name' => 'Searchable Person']);
+
+    $this->actingAs(TestUser::factory()->create());
+
+    $params = [
+        'draw' => '1',
+        'start' => '0',
+        'length' => '10',
+        'columns' => [
+            ['data' => 'name', 'name' => 'name', 'searchable' => 'true', 'orderable' => 'true'],
+            ['data' => 'ghost_column', 'name' => 'ghost_column', 'searchable' => 'true', 'orderable' => 'true'],
+            ['data' => 'action', 'name' => 'action', 'searchable' => 'true', 'orderable' => 'true'],
+        ],
+        'search' => ['value' => 'Searchable', 'regex' => 'false'],
+    ];
+
+    $response = $this->call('GET', route('lists', 'test-users'), $params, [], [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+    $response->assertOk();
+    expect($response->json('recordsFiltered'))->toBeGreaterThanOrEqual(1);
+});

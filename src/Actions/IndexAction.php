@@ -76,6 +76,8 @@ class IndexAction
         $length = $this->normalizeLength($component->options->value['length'] ?? config('lists.default_length', 25));
         $request->merge(['length' => $length]);
 
+        $this->restrictSearchableColumns($request, $fields);
+
         $query = $this->queryService->buildIndexQuery($component, $request);
 
         foreach ($fields as $field) {
@@ -169,6 +171,40 @@ class IndexAction
         return back()->with('js_success', __('lists.export.queued_rows', [
             'count' => number_format($export->total_rows),
         ]));
+    }
+
+    /**
+     * DataTables ищет по каждой колонке запроса с searchable=true. Список колонок присылает браузер
+     * (устаревшая вкладка может нести колонки, которых в списке уже нет), поэтому поиск разрешается
+     * только по searchable-полям списка, иначе SQL падает на несуществующем столбце.
+     *
+     * @param  array<int, Field>  $fields
+     */
+    private function restrictSearchableColumns(Request $request, array $fields): void
+    {
+        $columns = $request->input('columns');
+
+        if (! is_array($columns)) {
+            return;
+        }
+
+        $allowed = [];
+
+        foreach ($fields as $field) {
+            if ($field->searchable) {
+                $allowed[] = $field->attribute;
+            }
+        }
+
+        foreach ($columns as $index => $column) {
+            if (! is_array($column) || in_array($column['data'] ?? null, $allowed, true)) {
+                continue;
+            }
+
+            $columns[$index]['searchable'] = 'false';
+        }
+
+        $request->merge(['columns' => $columns]);
     }
 
     /**
